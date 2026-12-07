@@ -68,3 +68,23 @@ export async function removeAllScreenshots(supabase: Client, userId: string) {
     if (f.id === null) await removeTradeScreenshots(supabase, userId, f.name);
   }
 }
+
+/** The raw image files of a trade's screenshots, oldest first (for the PDF export). */
+export async function downloadTradeScreenshots(
+  supabase: Client,
+  userId: string,
+  tradeId: string,
+): Promise<Buffer[]> {
+  const bucket = supabase.storage.from(SCREENSHOT_BUCKET);
+  const { data: files } = await bucket.list(folder(userId, tradeId), {
+    limit: 100,
+    sortBy: { column: "created_at", order: "asc" },
+  });
+  const names = (files ?? []).filter((f) => f.id !== null).map((f) => f.name);
+  const blobs = await Promise.all(
+    names.map((n) => bucket.download(`${folder(userId, tradeId)}/${n}`)),
+  );
+  const out: Buffer[] = [];
+  for (const b of blobs) if (b.data) out.push(Buffer.from(await b.data.arrayBuffer()));
+  return out;
+}

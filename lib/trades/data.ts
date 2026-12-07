@@ -105,7 +105,7 @@ export async function getTrade(id: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("trades")
-    .select("*, account:trading_accounts(id, name, currency, is_archived)")
+    .select("*, account:trading_accounts(id, name, currency, is_archived, broker)")
     .eq("id", id)
     .maybeSingle();
   return data;

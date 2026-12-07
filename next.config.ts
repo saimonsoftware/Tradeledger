@@ -62,6 +62,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // The trade PDF export (app/app/trades/[id]/pdf) runs @react-pdf/renderer on the
+  // server as a normal Node package, and needs its font files deployed with it.
+  serverExternalPackages: ["@react-pdf/renderer"],
+  outputFileTracingIncludes: { "/app/trades/[id]/pdf": ["./lib/pdf/fonts/**"] },
   experimental: {
     // Trade screenshots are uploaded through a Server Action. Images are shrunk in
     // the browser first; 4 MB stays under Vercel's 4.5 MB request limit.

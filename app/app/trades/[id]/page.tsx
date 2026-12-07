@@ -1,5 +1,5 @@
 import { formatInTimeZone } from "date-fns-tz";
-import { ArrowLeft, Pencil, Star } from "lucide-react";
+import { ArrowLeft, FileDown, Pencil, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -95,6 +95,12 @@ async function TradeDetail({ params }: { params: PageProps<"/app/trades/[id]">["
           </p>
         </div>
         <div className="flex gap-2">
+          {/* A plain link (not client navigation): the browser downloads the file. */}
+          <Button asChild variant="outline" size="sm" className="h-8">
+            <a href={`/app/trades/${trade.id}/pdf`} download>
+              <FileDown data-icon="inline-start" /> PDF
+            </a>
+          </Button>
           <Button asChild variant="contrast" size="sm" className="h-8">
             <Link href={`/app/trades/${trade.id}/edit`}>
               <Pencil data-icon="inline-start" /> Edit

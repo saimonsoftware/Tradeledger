@@ -588,3 +588,13 @@ Start Phase 3 (Database & isolation tests). Show me the RLS policies and explain
 - **Screenshots**: private bucket `trade-screenshots`, path `<user_id>/<trade_id>/<uuid>.<ext>`. Storage RLS = own folder + own trade + max 6 (`can_add_trade_screenshot()`, SECURITY DEFINER, because a storage.objects policy can't query storage.objects: "infinite recursion" → storage reports `DatabaseInvalidObjectDefinition`). Restrictive 2FA policy too.
 - Uploads: browser shrinks to ≤2400px WebP/JPEG (`lib/screenshots/prepare.ts`), Server Action checks size + magic bytes (`lib/screenshots/sniff.ts`); `serverActions.bodySizeLimit` = 4mb (Vercel's limit is 4.5 MB). Viewed through 1-hour signed URLs (CSP `img-src` allows the Supabase origin).
 - Storage files are NOT removed by DB cascades: `deleteTrade` and `deleteAccount` remove them explicitly; tests clean up their files too.
+
+### Trade PDF export
+
+- `GET /app/trades/[id]/pdf` (Route Handler, `requireUser()` + `getTrade` with the user's session, so RLS decides; bad/foreign id → 404). Returns an A4 attachment, `Cache-Control: private, no-store`. Buttons: "PDF" on the trade page, "Download PDF" in the row menu (plain `<a download>`, not client navigation).
+- Text comes from `lib/pdf/trade-model.ts` (pure, unit-tested; same formatters as the trade page); layout in `lib/pdf/trade-pdf.tsx` (`@react-pdf/renderer`, server-only). Notes are plain text.
+- Fonts: Geist TTFs bundled in `lib/pdf/fonts/` (SIL OFL licence alongside). Geist has no ★/✓ glyphs (stars are an SVG polygon) and no emoji.
+- **@react-pdf bug:** a page-wide `lineHeight` makes `render` text (page numbers) disappear. Set lineHeight only on the text that needs it. Style arrays can't contain `false` (use ternaries).
+- Screenshots are downloaded from Storage with the user's session and converted to JPEG with `sharp` (`lib/pdf/images.ts`; PDFs can't embed WebP).
+- `next.config.ts`: `serverExternalPackages: ["@react-pdf/renderer"]` and `outputFileTracingIncludes` for the fonts (otherwise Vercel doesn't ship them).
+- Supabase free projects pause after ~1 week idle (dev project went INACTIVE Dec 2026). The CLI can't restore it; the owner clicks "Restore project" in the dashboard.

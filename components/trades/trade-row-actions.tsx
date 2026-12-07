@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Eye, FileDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -25,7 +25,7 @@ export function TradeRowActions({ tradeId, label }: { tradeId: string; label: st
             <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-40">
+        <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuItem asChild>
             <Link href={`/app/trades/${tradeId}`}>
               <Eye /> View
@@ -35,6 +35,11 @@ export function TradeRowActions({ tradeId, label }: { tradeId: string; label: st
             <Link href={`/app/trades/${tradeId}/edit`}>
               <Pencil /> Edit
             </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href={`/app/trades/${tradeId}/pdf`} download>
+              <FileDown /> Download PDF
+            </a>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
