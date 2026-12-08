@@ -9,6 +9,7 @@ import { AddAccountButton } from "@/components/accounts/add-account-button";
 import { SignedAmount } from "@/components/common/signed-amount";
 import { Sparkline } from "@/components/dashboard/sparkline";
 import { EquityChart, EquityTable } from "@/components/dashboard/equity-chart";
+import { RulesCard } from "@/components/dashboard/rules-card";
 import { WeeklyPnlChart, WeeklyPnlTable } from "@/components/dashboard/weekly-pnl-chart";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,6 +20,7 @@ import {
   type EquityRange,
 } from "@/lib/dashboard/data";
 import { formatCurrency } from "@/lib/format/currency";
+import { listRules } from "@/lib/playbook/data";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -424,12 +426,17 @@ async function Dashboard({
   searchParams: PageProps<"/app/dashboard">["searchParams"];
 }) {
   const sp = await searchParams;
-  const data = await getDashboardData({
-    chartWeekOffset: sp.week === "prev" ? -1 : 0,
-    chartCurrency: typeof sp.currency === "string" ? sp.currency : undefined,
-    equityRange:
-      typeof sp.range === "string" && sp.range in EQUITY_RANGES ? (sp.range as EquityRange) : "all",
-  });
+  const [data, rules] = await Promise.all([
+    getDashboardData({
+      chartWeekOffset: sp.week === "prev" ? -1 : 0,
+      chartCurrency: typeof sp.currency === "string" ? sp.currency : undefined,
+      equityRange:
+        typeof sp.range === "string" && sp.range in EQUITY_RANGES
+          ? (sp.range as EquityRange)
+          : "all",
+    }),
+    listRules(),
+  ]);
 
   if (!data.hasAccounts) {
     return (
@@ -445,6 +452,7 @@ async function Dashboard({
   return (
     <div className="space-y-6">
       <SummaryCards data={data} />
+      <RulesCard rules={rules} />
       {/* Shown from the first account: a flat line at the balance until trades come in. */}
       <EquityCard data={data} />
       {data.totalTrades === 0 ? (
@@ -476,6 +484,10 @@ function DashboardSkeleton() {
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-28 rounded-2xl" />
         ))}
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Skeleton className="h-44 rounded-2xl" />
+        <Skeleton className="h-44 rounded-2xl" />
       </div>
       {/* Equity curve, then the daily P&L chart. */}
       <Skeleton className="h-80 rounded-2xl" />

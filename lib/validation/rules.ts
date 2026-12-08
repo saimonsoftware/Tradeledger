@@ -1,6 +1,22 @@
 import { z } from "zod";
 
 export const RULE_CATEGORIES = [
+  "psychology",
+  "technical",
+  "entry",
+  "exit",
+  "risk",
+  "discipline",
+  "schedule",
+  "other",
+] as const;
+
+/**
+ * The categories the AI coach may propose. Frozen: they are part of the
+ * propose_rule tool definition, and tool definitions must never change (saved
+ * conversations are replayed verbatim).
+ */
+export const COACH_RULE_CATEGORIES = [
   "entry",
   "exit",
   "risk",
@@ -11,6 +27,8 @@ export const RULE_CATEGORIES = [
 export type RuleCategory = (typeof RULE_CATEGORIES)[number];
 
 export const RULE_CATEGORY_LABELS: Record<RuleCategory, string> = {
+  psychology: "Psychology",
+  technical: "Technicals",
   entry: "Entry",
   exit: "Exit",
   risk: "Risk",

@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { buildCoachInput, PERIODS, type PeriodKey } from "@/lib/coach/data";
 import { createClient } from "@/lib/supabase/server";
-import { RULE_CATEGORIES } from "@/lib/validation/rules";
+import { COACH_RULE_CATEGORIES } from "@/lib/validation/rules";
 
 // Tools the Coach chat can call. All are READ-ONLY lookups that run on our server
 // with the user's own session (so RLS applies), except propose_rule, which only
@@ -23,7 +23,7 @@ export const toolSchemas = {
   get_playbook_rules: z.object({}),
   propose_rule: z.object({
     title: z.string().trim().min(3).max(120),
-    category: z.enum(RULE_CATEGORIES),
+    category: z.enum(COACH_RULE_CATEGORIES),
     description: z.string().trim().max(1000),
   }),
 } as const;
@@ -100,7 +100,7 @@ export const assistantTools: Anthropic.Beta.BetaTool[] = [
           description:
             "The rule itself, short and imperative, e.g. 'Stop trading after 2 losses in a day'",
         },
-        category: { type: "string", enum: [...RULE_CATEGORIES] },
+        category: { type: "string", enum: [...COACH_RULE_CATEGORIES] },
         description: {
           type: "string",
           description: "Why this rule, citing the evidence from their stats (1-3 sentences)",

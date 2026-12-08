@@ -37,7 +37,18 @@ import type { RuleCategory } from "@/lib/validation/rules";
 
 import { RuleDialog } from "./rule-dialog";
 
-export function RuleItem({ rule, index, total }: { rule: Rule; index: number; total: number }) {
+export function RuleItem({
+  rule,
+  index,
+  total,
+  reorder = true,
+}: {
+  rule: Rule;
+  index: number;
+  total: number;
+  /** Up/down arrows (Playbook only: the order is shared by all categories). */
+  reorder?: boolean;
+}) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -71,7 +82,7 @@ export function RuleItem({ rule, index, total }: { rule: Rule; index: number; to
           </p>
         )}
       </div>
-      {!rule.is_archived && total > 1 && (
+      {reorder && !rule.is_archived && total > 1 && (
         // Always visible on touch screens; on desktop they appear on hover/focus.
         <div className="-my-1 flex shrink-0 flex-col transition-opacity sm:my-0 sm:flex-row [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
           <Button
